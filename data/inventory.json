@@ -1,0 +1,42 @@
+{
+  "bun": {
+    "stock": 25,
+    "unit": "pieces",
+    "reorderThreshold": 6
+  },
+  "beefPatty": {
+    "stock": 20,
+    "unit": "pieces",
+    "reorderThreshold": 5
+  },
+  "lettuce": {
+    "stock": 18,
+    "unit": "servings",
+    "reorderThreshold": 4
+  },
+  "cheese": {
+    "stock": 22,
+    "unit": "slices",
+    "reorderThreshold": 5
+  },
+  "tortilla": {
+    "stock": 30,
+    "unit": "pieces",
+    "reorderThreshold": 8
+  },
+  "chicken": {
+    "stock": 16,
+    "unit": "servings",
+    "reorderThreshold": 4
+  },
+  "salsa": {
+    "stock": 24,
+    "unit": "servings",
+    "reorderThreshold": 5
+  },
+  "potato": {
+    "stock": 28,
+    "unit": "pieces",
+    "reorderThreshold": 8
+  }
+}

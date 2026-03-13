@@ -1,0 +1,36 @@
+[
+  {
+    "id": "burger",
+    "name": "Classic Burger",
+    "basePrice": 10,
+    "costToMake": 4.4,
+    "ingredients": {
+      "bun": 1,
+      "beefPatty": 1,
+      "lettuce": 1,
+      "cheese": 1
+    }
+  },
+  {
+    "id": "taco",
+    "name": "Street Taco",
+    "basePrice": 8,
+    "costToMake": 3.1,
+    "ingredients": {
+      "tortilla": 2,
+      "chicken": 1,
+      "salsa": 1
+    }
+  },
+  {
+    "id": "fries",
+    "name": "Loaded Fries",
+    "basePrice": 6,
+    "costToMake": 2.2,
+    "ingredients": {
+      "potato": 2,
+      "cheese": 1,
+      "salsa": 1
+    }
+  }
+]

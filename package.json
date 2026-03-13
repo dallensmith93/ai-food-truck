@@ -1,0 +1,9 @@
+{
+  "name": "ai-food-truck",
+  "version": "1.0.0",
+  "description": "AI Food Truck Manager with pricing, inventory, queue, and manager agents.",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js"
+  }
+}

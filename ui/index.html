@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Food Truck Manager</title>
+  <style>
+    :root {
+      --bg: #130f0f;
+      --bg-accent: #231815;
+      --panel: rgba(28, 20, 18, 0.84);
+      --panel-strong: rgba(41, 29, 24, 0.96);
+      --ink: #f8efe4;
+      --muted: #d8c0ab;
+      --line: rgba(255, 219, 184, 0.14);
+      --orange: #ff7a18;
+      --orange-soft: rgba(255, 122, 24, 0.2);
+      --teal: #5eead4;
+      --green: #88d66c;
+      --red: #ff8674;
+      --gold: #ffd166;
+      --shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(255, 122, 24, 0.34), transparent 24%),
+        radial-gradient(circle at 85% 15%, rgba(94, 234, 212, 0.16), transparent 20%),
+        linear-gradient(135deg, #120d0d 0%, #1d1413 48%, #0e1216 100%);
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    body::before {
+      background:
+        linear-gradient(transparent 0, rgba(255, 255, 255, 0.02) 50%, transparent 100%);
+      background-size: 100% 6px;
+      opacity: 0.3;
+    }
+
+    body::after {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 209, 102, 0.08), transparent 18%),
+        radial-gradient(circle at 75% 80%, rgba(94, 234, 212, 0.06), transparent 16%);
+    }
+
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 40px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 30px;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background:
+        linear-gradient(135deg, rgba(255, 122, 24, 0.18), transparent 45%),
+        linear-gradient(180deg, rgba(33, 23, 20, 0.94), rgba(20, 15, 14, 0.88));
+      box-shadow: var(--shadow);
+      animation: rise 700ms ease-out both;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      right: -40px;
+      top: -40px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 209, 102, 0.26), transparent 70%);
+      filter: blur(8px);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      color: #fff0dc;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.8rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      margin: 18px 0 12px;
+      font-size: clamp(2.4rem, 5vw, 4.8rem);
+      line-height: 0.94;
+      max-width: 8ch;
+    }
+
+    .hero p {
+      max-width: 620px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.04rem;
+      line-height: 1.6;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .hero-metric {
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero-metric strong {
+      display: block;
+      font-size: 1.7rem;
+      margin-bottom: 4px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .panel {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      animation: rise 700ms ease-out both;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 30%);
+      pointer-events: none;
+    }
+
+    .panel-inner {
+      position: relative;
+      padding: 22px;
+    }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: 1.3rem;
+    }
+
+    .panel-copy {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .agent-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .agent-card {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .agent-card span {
+      display: block;
+      color: var(--gold);
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 130px;
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    select,
+    input,
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 16px;
+      padding: 14px 16px;
+      font: inherit;
+    }
+
+    select,
+    input {
+      color: var(--ink);
+      background: #fff4e7;
+      box-shadow: inset 0 0 0 1px rgba(82, 47, 21, 0.1);
+    }
+
+    button {
+      position: relative;
+      overflow: hidden;
+      color: #fff7ef;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ff9a3c, #ff5c1c);
+      box-shadow: 0 14px 28px rgba(255, 92, 28, 0.28);
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 34px rgba(255, 92, 28, 0.38);
+    }
+
+    .result {
+      display: grid;
+      gap: 8px;
+      min-height: 98px;
+      padding: 18px;
+      margin-top: 6px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255, 122, 24, 0.16), rgba(255, 122, 24, 0.08));
+      border: 1px solid rgba(255, 122, 24, 0.2);
+    }
+
+    .result-label {
+      color: var(--gold);
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      color: #fff2e4;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.9rem;
+    }
+
+    .list {
+      display: grid;
+      gap: 12px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    .order-card,
+    .inventory-card {
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transform: translateY(10px);
+      opacity: 0;
+      animation: cardIn 500ms ease forwards;
+    }
+
+    .order-top,
+    .inventory-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 10px;
+    }
+
+    .order-title,
+    .inventory-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 96px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+
+    .status.accepted,
+    .status.ok {
+      color: #dfffe5;
+      background: rgba(136, 214, 108, 0.16);
+      border-color: rgba(136, 214, 108, 0.28);
+    }
+
+    .status.rejected,
+    .status.low {
+      color: #ffe5dc;
+      background: rgba(255, 134, 116, 0.16);
+      border-color: rgba(255, 134, 116, 0.24);
+    }
+
+    .order-stats,
+    .inventory-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat {
+      padding: 10px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .stat-label {
+      display: block;
+      color: var(--muted);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .empty {
+      padding: 20px;
+      border-radius: 20px;
+      border: 1px dashed rgba(255, 255, 255, 0.12);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes cardIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .agent-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      main {
+        width: min(100% - 20px, 1180px);
+        padding-top: 20px;
+      }
+
+      .hero,
+      .panel-inner {
+        padding: 18px;
+      }
+
+      .field-row,
+      .order-stats,
+      .inventory-stats {
+        grid-template-columns: 1fr;
+      }
+
+      .agent-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .order-top,
+      .inventory-top {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">Autonomous Kitchen Ops</div>
+      <h1>AI Food Truck Manager</h1>
+      <p>
+        Dynamic pricing, smart inventory protection, profitability-first queueing, and
+        live order approval in one control room built for a rush.
+      </p>
+      <div class="hero-metrics">
+        <div class="hero-metric">
+          <strong>4</strong>
+          <span>Specialized agents</span>
+        </div>
+        <div class="hero-metric">
+          <strong>3</strong>
+          <span>Live API views</span>
+        </div>
+        <div class="hero-metric">
+          <strong>24/7</strong>
+          <span>Decision pipeline</span>
+        </div>
+      </div>
+      <div class="agent-strip">
+        <div class="agent-card">
+          <span>PricingAgent</span>
+          Tunes menu prices to demand spikes.
+        </div>
+        <div class="agent-card">
+          <span>InventoryAgent</span>
+          Blocks orders that would drain stock.
+        </div>
+        <div class="agent-card">
+          <span>QueueAgent</span>
+          Surfaces the most profitable tickets.
+        </div>
+        <div class="agent-card">
+          <span>ManagerAgent</span>
+          Accepts or rejects each incoming order.
+        </div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <div class="stack">
+        <article class="panel">
+          <div class="panel-inner">
+            <h2>Fire a New Order</h2>
+            <p class="panel-copy">
+              Drop an item into the pipeline and let the agents negotiate price, stock, queue
+              priority, and final approval.
+            </p>
+            <form id="order-form">
+              <div class="field-row">
+                <div>
+                  <label for="itemId">Menu item</label>
+                  <select id="itemId" name="itemId">
+                    <option value="burger">Classic Burger</option>
+                    <option value="taco">Street Taco</option>
+                    <option value="fries">Loaded Fries</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="quantity">Quantity</label>
+                  <input id="quantity" name="quantity" type="number" min="1" value="1">
+                </div>
+              </div>
+              <button type="submit">Submit Order</button>
+            </form>
+            <div id="order-result" class="result">
+              <div class="result-label">Latest Decision</div>
+              <div>No orders submitted yet.</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-inner">
+            <h2>Queue Intelligence</h2>
+            <p class="panel-copy">
+              Accepted orders float to the top when revenue and estimated profit justify the slot.
+            </p>
+            <div id="order-summary" class="pill-row"></div>
+            <ul id="orders-list" class="list"></ul>
+          </div>
+        </article>
+      </div>
+
+      <div class="stack">
+        <article class="panel">
+          <div class="panel-inner">
+            <h2>Inventory Radar</h2>
+            <p class="panel-copy">
+              Ingredient stock stays visible so the manager can reject low-margin or impossible tickets before the line suffers.
+            </p>
+            <ul id="inventory-list" class="list"></ul>
+          </div>
+        </article>
+      </div>
+    </section>
+    <script src="/ui/dashboard.js"></script>
+  </main>
+</body>
+</html>
